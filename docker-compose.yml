@@ -1,0 +1,89 @@
+# FMCH — Forum Mines & Capital Humain (WordPress dans Docker) — ConforDev.
+# Écoute sur 127.0.0.1:${FMCH_PORT}. Le serveur web de l'hôte (CloudPanel) fait le HTTPS et renvoie vers ce port.
+# Variables (dans l'environnement du projet Docker, jamais dans ce dépôt) :
+#   FMCH_REPO, SITE_URL, FMCH_PORT, DB_PASS, ADMIN_USER, ADMIN_PASS, ADMIN_EMAIL, INDEXABLE
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: fmch
+      MARIADB_USER: fmch
+      MARIADB_PASSWORD: ${DB_PASS}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  fetch:
+    image: alpine:3.20
+    restart: "no"
+    volumes:
+      - src:/src
+    environment:
+      FMCH_REPO: ${FMCH_REPO}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        apk add --no-cache git >/dev/null
+        git config --global --add safe.directory /src/repo
+        if [ -d /src/repo/.git ]; then git -C /src/repo fetch --depth 1 origin main && git -C /src/repo reset --hard origin/main;
+        else git clone --depth 1 "$${FMCH_REPO}" /src/repo; fi
+        chown -R 33:33 /src/repo
+        echo "FETCH_OK $$(git -C /src/repo log -1 --format=%h)"
+
+  wordpress:
+    image: wordpress:6-php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FMCH_PORT:-8115}:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: fmch
+      WORDPRESS_DB_USER: fmch
+      WORDPRESS_DB_PASSWORD: ${DB_PASS}
+      WORDPRESS_CONFIG_EXTRA: |
+        if ( isset( $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) && 'https' === $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) { $$_SERVER['HTTPS'] = 'on'; }
+        if ( isset( $$_SERVER['HTTP_X_FORWARDED_HOST'] ) ) { $$_SERVER['HTTP_HOST'] = $$_SERVER['HTTP_X_FORWARDED_HOST']; }
+        define( 'WP_MEMORY_LIMIT', '256M' );
+        define( 'DISALLOW_FILE_EDIT', true );
+    volumes:
+      - wp_data:/var/www/html
+
+  setup:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    restart: "no"
+    depends_on:
+      wordpress:
+        condition: service_started
+      fetch:
+        condition: service_completed_successfully
+    environment:
+      HOME: /tmp
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: fmch
+      WORDPRESS_DB_USER: fmch
+      WORDPRESS_DB_PASSWORD: ${DB_PASS}
+      SITE_URL: ${SITE_URL}
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASS: ${ADMIN_PASS}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      INDEXABLE: ${INDEXABLE:-1}
+    volumes:
+      - wp_data:/var/www/html
+      - src:/src
+    entrypoint: ["/bin/sh", "/src/repo/setup.sh"]
+
+volumes:
+  db_data:
+  wp_data:
+  src:

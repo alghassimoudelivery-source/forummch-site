@@ -1,0 +1,105 @@
+{
+ "pages": [
+  {
+   "slug": "forum",
+   "title": "Le Forum",
+   "subtitle": "Boké · 15–17 avril 2027",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "programme",
+   "title": "Le programme",
+   "subtitle": "Boké · 15–17 avril 2027",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "experiences",
+   "title": "Les expériences",
+   "subtitle": "Boké · 15–17 avril 2027",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "opportunites",
+   "title": "Opportunités",
+   "subtitle": "",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "partenaires",
+   "title": "Partenaires & sponsors",
+   "subtitle": "Boké · 15–17 avril 2027",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "contact",
+   "title": "Contact",
+   "subtitle": "",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "participer",
+   "title": "Participer au Forum",
+   "subtitle": "Boké · 15–17 avril 2027",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "recruteur",
+   "title": "Espace recruteur",
+   "subtitle": "",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "candidat",
+   "title": "Espace candidat",
+   "subtitle": "",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "mon-espace",
+   "title": "Mon espace",
+   "subtitle": "Boké · 15–17 avril 2027",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "connexion",
+   "title": "Connexion",
+   "subtitle": "Candidats et recruteurs",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "offre",
+   "title": "Offre",
+   "subtitle": "",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  },
+  {
+   "slug": "admin",
+   "title": "Administration",
+   "subtitle": "Vérifications, publications et suivi",
+   "desc": "Former, connecter, transformer. Le Forum Mines et Capital Humain à Boké, du 15 au 17 avril 2027."
+  }
+ ],
+ "posts": [
+  {
+   "slug": "actualite-edition-2027",
+   "title": "Le FMCH vous donne rendez-vous à Boké du 15 au 17 avril 2027.",
+   "category": "Édition 2027",
+   "lead": "Trois jours pour rapprocher les compétences locales des besoins de l’industrie minière.",
+   "image": "hero.jpg"
+  },
+  {
+   "slug": "actualite-experiences",
+   "title": "Former, connecter, transformer : les expériences du FMCH.",
+   "category": "Au programme",
+   "lead": "Panels, ateliers, Job Dating, rencontres B2B, Hackamine et découverte des métiers.",
+   "image": "ateliers.jpg"
+  },
+  {
+   "slug": "actualite-entreprises",
+   "title": "Entreprises et formation : construire les connexions utiles.",
+   "category": "Entreprises",
+   "lead": "Le Forum invite les acteurs du secteur à contribuer au dialogue sur les compétences.",
+   "image": "jobdating.jpg"
+  }
+ ]
+}
