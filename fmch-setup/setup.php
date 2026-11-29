@@ -36,9 +36,12 @@ function fmch_upsert_page( $slug, $title, $content, $extra = array() ) {
 }
 function fmch_html_block( $html ) { return "<!-- wp:html -->\n" . $html . "\n<!-- /wp:html -->"; }
 function fmch_seo( $id, $title, $desc ) {
-	update_post_meta( $id, 'fmch_description', $desc );
+	if ( ! get_post_meta( $id, 'fmch_description', true ) ) { update_post_meta( $id, 'fmch_description', $desc ); }
 	update_post_meta( $id, '_yoast_wpseo_metadesc', $desc );
-	if ( $title ) { update_post_meta( $id, '_yoast_wpseo_title', $title ); }
+	if ( $title ) {
+		update_post_meta( $id, '_yoast_wpseo_title', $title );
+		if ( ! get_post_meta( $id, 'fmch_seo_title', true ) ) { update_post_meta( $id, 'fmch_seo_title', str_replace( '%%sep%%', '|', $title ) ); }
+	}
 }
 
 /* Pages d'accueil et d'actualités */

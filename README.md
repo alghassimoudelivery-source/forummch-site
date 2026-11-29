@@ -23,4 +23,4 @@ WordPress > Apparence > Personnaliser > **FMCH — Réglages du site** :
 
 `ads.txt` est à la racine du site (`/var/www/html/ads.txt` dans le conteneur), avec une ligne d’exemple en commentaire.
 
-SEO : Yoast SEO (titre et méta-description de chaque page/article, plan du site `/sitemap_index.xml`, balises Open Graph), données structurées « Event » sur l’accueil, `robots.txt` généré par WordPress.
+SEO intégré au thème : encadré « Référencement (SEO) » dans l’éditeur de chaque page/article (titre SEO + méta-description), balises Open Graph / Twitter, données structurées « Event » sur l’accueil, plan du site `/wp-sitemap.xml`, `robots.txt` généré par WordPress. Si une extension SEO (Yoast, Rank Math) est activée plus tard, le thème lui laisse la main.

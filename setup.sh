@@ -25,9 +25,6 @@ fi
 wp option update home "$SITE_URL"
 wp option update siteurl "$SITE_URL"
 wp language core install fr_FR --activate || echo "Langue FR non installee"
-wp plugin is-installed wordpress-seo || wp plugin install wordpress-seo || echo "Yoast non installe"
-wp plugin activate wordpress-seo || true
-wp language plugin install wordpress-seo fr_FR || true
 wp plugin delete hello akismet >/dev/null 2>&1 || true
 wp eval-file /src/repo/fmch-setup/setup.php
 wp option update blog_public "${INDEXABLE:-1}"

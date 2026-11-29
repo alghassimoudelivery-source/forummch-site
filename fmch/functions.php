@@ -246,14 +246,46 @@ add_filter( 'excerpt_more', function () { return '…'; } );
 /* ------------------------------------------------------------------ SEO (complète Yoast SEO ; prend le relais s'il est désactivé) */
 function fmch_has_seo_plugin() { return defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ); }
 
+function fmch_seo_title_for( $id ) {
+	$t = get_post_meta( $id, 'fmch_seo_title', true );
+	if ( ! $t ) { $t = get_post_meta( $id, '_yoast_wpseo_title', true ); }
+	return $t ? trim( str_replace( array( '%%sep%%', '%%title%%', '%%sitename%%' ), array( '|', get_the_title( $id ), get_bloginfo( 'name' ) ), $t ) ) : '';
+}
+add_filter( 'pre_get_document_title', function ( $title ) {
+	if ( fmch_has_seo_plugin() ) { return $title; }
+	$id = is_front_page() ? (int) get_option( 'page_on_front' ) : ( is_home() ? (int) get_option( 'page_for_posts' ) : ( is_singular() ? get_queried_object_id() : 0 ) );
+	if ( $id ) { $t = fmch_seo_title_for( $id ); if ( $t ) { return $t; } }
+	return $title;
+}, 20 );
+
+/* Champs SEO (titre + méta-description) dans l'éditeur des pages et articles */
+add_action( 'add_meta_boxes', function () {
+	foreach ( array( 'post', 'page' ) as $t ) {
+		add_meta_box( 'fmch_seo', 'Référencement (SEO)', function ( $post ) {
+			wp_nonce_field( 'fmch_seo', 'fmch_seo_nonce' );
+			$t = get_post_meta( $post->ID, 'fmch_seo_title', true );
+			$d = get_post_meta( $post->ID, 'fmch_description', true );
+			echo '<p><label><strong>Titre SEO</strong> (60 caractères environ, vide = titre de la page)<br><input type="text" name="fmch_seo_title" value="' . esc_attr( $t ) . '" style="width:100%"></label></p>';
+			echo '<p><label><strong>Méta-description</strong> (150 à 160 caractères)<br><textarea name="fmch_description" rows="3" style="width:100%">' . esc_textarea( $d ) . '</textarea></label></p>';
+			echo '<p style="color:#666">L’adresse (slug) se règle dans le panneau « Lien » de l’éditeur, le texte alternatif des images dans la médiathèque.</p>';
+		}, $t, 'normal', 'high' );
+	}
+} );
+add_action( 'save_post', function ( $id ) {
+	if ( ! isset( $_POST['fmch_seo_nonce'] ) || ! wp_verify_nonce( $_POST['fmch_seo_nonce'], 'fmch_seo' ) || ! current_user_can( 'edit_post', $id ) ) { return; }
+	update_post_meta( $id, 'fmch_seo_title', sanitize_text_field( wp_unslash( $_POST['fmch_seo_title'] ?? '' ) ) );
+	update_post_meta( $id, 'fmch_description', sanitize_textarea_field( wp_unslash( $_POST['fmch_description'] ?? '' ) ) );
+} );
+
 add_action( 'wp_head', function () {
 	if ( fmch_has_seo_plugin() ) { return; }
 	$desc = get_bloginfo( 'description' );
-	if ( is_singular() ) {
-		$m = get_post_meta( get_the_ID(), 'fmch_description', true );
-		$desc = $m ? $m : ( has_excerpt() ? get_the_excerpt() : $desc );
+	$sid  = is_front_page() ? (int) get_option( 'page_on_front' ) : ( is_home() ? (int) get_option( 'page_for_posts' ) : ( is_singular() ? get_queried_object_id() : 0 ) );
+	if ( $sid ) {
+		$m = get_post_meta( $sid, 'fmch_description', true );
+		$desc = $m ? $m : ( has_excerpt( $sid ) ? get_the_excerpt( $sid ) : $desc );
 	}
-	$url   = is_singular() ? get_permalink() : home_url( add_query_arg( array() ) );
+	$url   = is_front_page() ? home_url( '/' ) : ( is_singular() ? get_permalink() : home_url( add_query_arg( array() ) ) );
 	$title = wp_get_document_title();
 	$img   = ( is_singular() && has_post_thumbnail() ) ? get_the_post_thumbnail_url( null, 'large' ) : get_template_directory_uri() . '/assets/og-image.jpg';
 	echo '<meta name="description" content="' . esc_attr( wp_strip_all_tags( $desc ) ) . '">' . "\n";
